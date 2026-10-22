@@ -1,0 +1,635 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-21T21:06:07.286Z",
+  "title": "Design System: Consejo DCC",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f6f6f2",
+        "oklch": "oklch(97.2% 0.005 106.5)",
+        "dark": "#121317",
+        "purpose": "Fondo de página.",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252522",
+          "#42423f",
+          "#61615e",
+          "#82827f",
+          "#a5a5a1",
+          "#c9c9c5",
+          "#efefeb"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Hoja",
+        "canonical": "#fbfbf8",
+        "oklch": "oklch(98.7% 0.004 106.5)",
+        "dark": "#18191e",
+        "purpose": "Campos, casillas, tarjetas y diálogos.",
+        "tonalRamp": [
+          "#0b0b09",
+          "#252523",
+          "#424240",
+          "#61615f",
+          "#828280",
+          "#a5a5a2",
+          "#c9c9c6",
+          "#efefec"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Hundido",
+        "canonical": "#ecece5",
+        "oklch": "oklch(94.1% 0.009 106.6)",
+        "dark": "#202127",
+        "purpose": "Hover de filas y esqueletos.",
+        "tonalRamp": [
+          "#0c0b07",
+          "#252520",
+          "#42423d",
+          "#62625c",
+          "#83837c",
+          "#a5a59f",
+          "#cacac3",
+          "#efefe8"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#17181c",
+        "oklch": "oklch(21.0% 0.008 274.5)",
+        "dark": "#ebeae4",
+        "purpose": "Texto principal, filetes de encabezado, bordes de casilla.",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#242529",
+          "#414246",
+          "#606166",
+          "#818287",
+          "#a3a5aa",
+          "#c7c9ce",
+          "#edeef4"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Tinta 2",
+        "canonical": "#4f5158",
+        "oklch": "oklch(43.6% 0.012 273.2)",
+        "dark": "#bbbab3",
+        "purpose": "Texto secundario y pestañas inactivas.",
+        "tonalRamp": [
+          "#090b10",
+          "#23252b",
+          "#404248",
+          "#5f6168",
+          "#80828a",
+          "#a2a5ad",
+          "#c6c9d1",
+          "#eceef7"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Tinta 3",
+        "canonical": "#686a71",
+        "oklch": "oklch(52.5% 0.011 273.2)",
+        "dark": "#99988f",
+        "purpose": "Rótulos de campo y encabezados de tabla.",
+        "tonalRamp": [
+          "#0a0b10",
+          "#23252b",
+          "#404248",
+          "#5f6168",
+          "#808289",
+          "#a2a5ac",
+          "#c6c9d1",
+          "#eceef6"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#d3d3cb",
+        "oklch": "oklch(86.5% 0.011 106.6)",
+        "dark": "#30313a",
+        "purpose": "Divisores de fila y bordes de campo.",
+        "tonalRamp": [
+          "#0c0b07",
+          "#26251f",
+          "#42423c",
+          "#62625b",
+          "#83837b",
+          "#a6a69e",
+          "#cacac2",
+          "#efefe7"
+        ]
+      },
+      "rail": {
+        "role": "secondary",
+        "displayName": "Riel violeta",
+        "canonical": "#55307f",
+        "oklch": "oklch(39.6% 0.129 302.5)",
+        "dark": "#22163a",
+        "purpose": "Riel de navegación, barra móvil y barra de sala.",
+        "tonalRamp": [
+          "#14002a",
+          "#330657",
+          "#502b79",
+          "#704c9d",
+          "#926dc2",
+          "#b590e8",
+          "#d5bbfc",
+          "#f2ebfe"
+        ]
+      },
+      "rail-ink": {
+        "role": "secondary",
+        "displayName": "Tinta de riel",
+        "canonical": "#f6f1fb",
+        "oklch": "oklch(96.5% 0.014 308.3)",
+        "dark": "#eee6f8",
+        "purpose": "Texto sobre el riel.",
+        "tonalRamp": [
+          "#0d0a10",
+          "#27232a",
+          "#444048",
+          "#635f68",
+          "#858089",
+          "#a7a3ac",
+          "#ccc7d0",
+          "#f1ecf6"
+        ]
+      },
+      "rail-muted": {
+        "role": "secondary",
+        "displayName": "Riel apagado",
+        "canonical": "#cfc2e2",
+        "oklch": "oklch(83.5% 0.046 303.8)",
+        "dark": "#b6a8cc",
+        "purpose": "Texto secundario sobre el riel.",
+        "tonalRamp": [
+          "#0f061b",
+          "#2a1f37",
+          "#473c56",
+          "#675b77",
+          "#887c99",
+          "#ab9ebd",
+          "#cfc2e2",
+          "#f2eafe"
+        ]
+      },
+      "rail-line": {
+        "role": "secondary",
+        "displayName": "Filete de riel",
+        "canonical": "rgba(255,255,255,0.16)",
+        "dark": "rgba(255,255,255,0.10)",
+        "purpose": "Filetes sobre el riel (rgba(255,255,255,0.16); oscuro 0.10)."
+      },
+      "stamp": {
+        "role": "secondary",
+        "displayName": "Violeta de timbre",
+        "canonical": "#55307f",
+        "oklch": "oklch(39.6% 0.129 302.5)",
+        "dark": "#bda1e6",
+        "purpose": "Timbres, sello nuevo, foco, indicador de pestaña, interruptor activo.",
+        "tonalRamp": [
+          "#14002a",
+          "#330657",
+          "#502b79",
+          "#704c9d",
+          "#926dc2",
+          "#b590e8",
+          "#d5bbfc",
+          "#f2ebfe"
+        ]
+      },
+      "stamp-tint": {
+        "role": "secondary",
+        "displayName": "Velo de timbre",
+        "canonical": "#ebe4f3",
+        "oklch": "oklch(92.9% 0.021 306.8)",
+        "dark": "#2b2142",
+        "purpose": "Fondo del sello nuevo, franja Ver como y selección.",
+        "tonalRamp": [
+          "#0d0912",
+          "#28222d",
+          "#453f4b",
+          "#645e6b",
+          "#867f8d",
+          "#a8a2b0",
+          "#cdc6d4",
+          "#f2ebfa"
+        ]
+      },
+      "pen": {
+        "role": "primary",
+        "displayName": "Azul pasta",
+        "canonical": "#2340c8",
+        "oklch": "oklch(45.0% 0.212 267.0)",
+        "dark": "#9cadff",
+        "purpose": "Acciones y marca propia. En oscuro el relleno de botón es #3d58e0.",
+        "tonalRamp": [
+          "#020038",
+          "#09007a",
+          "#1525b0",
+          "#2d4ed7",
+          "#4a74ff",
+          "#7ea1fc",
+          "#b2c8fd",
+          "#e8eefe"
+        ]
+      },
+      "pen-hover": {
+        "role": "primary",
+        "displayName": "Azul pasta hondo",
+        "canonical": "#1b33a3",
+        "oklch": "oklch(38.8% 0.181 267.1)",
+        "dark": "#4d68ee",
+        "purpose": "Hover del botón contenido.",
+        "tonalRamp": [
+          "#020038",
+          "#09007b",
+          "#1930a0",
+          "#3355c6",
+          "#5278ed",
+          "#7da1fd",
+          "#b2c8fd",
+          "#e8eefe"
+        ]
+      },
+      "pen-tint": {
+        "role": "primary",
+        "displayName": "Velo de pasta",
+        "canonical": "#e7ebfb",
+        "oklch": "oklch(94.2% 0.022 274.7)",
+        "dark": "#1d2346",
+        "purpose": "Hover de botones de contorno y texto; zona de arrastre.",
+        "tonalRamp": [
+          "#080a14",
+          "#222430",
+          "#3e414e",
+          "#5d616e",
+          "#7e8290",
+          "#a1a4b3",
+          "#c5c8d8",
+          "#eaeefe"
+        ]
+      },
+      "vote-fav": {
+        "role": "tertiary",
+        "displayName": "Verde de tinta",
+        "canonical": "#1d7a4f",
+        "oklch": "oklch(51.5% 0.109 158.1)",
+        "dark": "#62c696",
+        "purpose": "A favor; Aprobado.",
+        "tonalRamp": [
+          "#001005",
+          "#012e19",
+          "#074f30",
+          "#127349",
+          "#3f9669",
+          "#64ba8b",
+          "#89dfae",
+          "#c7fedc"
+        ]
+      },
+      "vote-con": {
+        "role": "tertiary",
+        "displayName": "Rojo de tinta",
+        "canonical": "#b3301d",
+        "oklch": "oklch(51.0% 0.171 31.4)",
+        "dark": "#f28b77",
+        "purpose": "En contra; Rechazado; errores.",
+        "tonalRamp": [
+          "#220000",
+          "#4c0400",
+          "#7d1001",
+          "#ad2a17",
+          "#d5513c",
+          "#fd765f",
+          "#fdb4a6",
+          "#ffe9e4"
+        ]
+      },
+      "vote-dat": {
+        "role": "tertiary",
+        "displayName": "Ámbar de tinta",
+        "canonical": "#8f5f00",
+        "oklch": "oklch(52.4% 0.111 74.7)",
+        "dark": "#e3b350",
+        "purpose": "Más datos; Pendiente de aprobación; avisos. Oscurecido para 4.5:1 sobre papel.",
+        "tonalRamp": [
+          "#160700",
+          "#352000",
+          "#5a3b01",
+          "#835706",
+          "#a97729",
+          "#ce9a50",
+          "#f4bf74",
+          "#feecd3"
+        ]
+      },
+      "vote-fav-tint": {
+        "role": "tertiary",
+        "displayName": "Velo verde",
+        "canonical": "#e2f0e8",
+        "oklch": "oklch(94.2% 0.018 161.1)",
+        "dark": "#16291f",
+        "purpose": "Fondo de alerta de éxito.",
+        "tonalRamp": [
+          "#050e09",
+          "#1d2822",
+          "#3a453f",
+          "#59655e",
+          "#79867f",
+          "#9ca9a1",
+          "#bfcdc5",
+          "#e4f3ea"
+        ]
+      },
+      "vote-con-tint": {
+        "role": "tertiary",
+        "displayName": "Velo rojo",
+        "canonical": "#f6e3df",
+        "oklch": "oklch(93.0% 0.022 31.8)",
+        "dark": "#33191a",
+        "purpose": "Fondo de alerta de error.",
+        "tonalRamp": [
+          "#130806",
+          "#2f211f",
+          "#4d3e3b",
+          "#6d5d5a",
+          "#8f7e7a",
+          "#b2a09d",
+          "#d7c4c0",
+          "#fdeae6"
+        ]
+      },
+      "vote-dat-tint": {
+        "role": "tertiary",
+        "displayName": "Velo ámbar",
+        "canonical": "#f4ead6",
+        "oklch": "oklch(94.0% 0.029 84.6)",
+        "dark": "#2e2512",
+        "purpose": "Fondo de alerta de aviso.",
+        "tonalRamp": [
+          "#110a01",
+          "#2c2415",
+          "#494131",
+          "#69604f",
+          "#8a816f",
+          "#ada491",
+          "#d2c8b5",
+          "#f7edd9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Nombre de la aplicación en el panel de acceso."
+      },
+      "headline": {
+        "displayName": "Titular",
+        "purpose": "H1 de página sobre filete de tinta de 2px."
+      },
+      "headline-sm": {
+        "displayName": "Titular de sección",
+        "purpose": "Títulos de sección y de diálogo (1.375rem)."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Títulos de fila y subtítulos."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Antecedentes, comentarios y avances, a 72ch."
+      },
+      "body-sm": {
+        "displayName": "Texto menor",
+        "purpose": "Metadatos y ayudas."
+      },
+      "caption": {
+        "displayName": "Nota",
+        "purpose": "Notas al pie y tooltips."
+      },
+      "label": {
+        "displayName": "Rótulo impreso",
+        "purpose": "Rótulos de campo, encabezados de tabla, estados y etiquetas de voto, en versal."
+      },
+      "button": {
+        "displayName": "Botón",
+        "purpose": "Texto de botones, sin versal."
+      },
+      "figure": {
+        "displayName": "Cifra",
+        "purpose": "Cifras en casillas: 0.9375rem, 1.5rem o 3rem según la escala."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Atkinson Hyperlegible Next",
+        "source": "@fontsource/atkinson-hyperlegible-next",
+        "weights": [
+          "400",
+          "400 italic",
+          "700"
+        ]
+      },
+      {
+        "family": "Archivo Narrow",
+        "source": "@fontsource/archivo-narrow",
+        "weights": [
+          "600",
+          "700"
+        ]
+      },
+      {
+        "family": "Escrutinio Cifras",
+        "source": "src/app/cifras.css",
+        "note": "Archivo Narrow 500/600/700 restringida a U+0030-0039; primera en la pila del cuerpo."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 18px 48px rgba(10,10,20,0.22)",
+        "purpose": "Diálogos modales."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 30px rgba(10,10,20,0.16)",
+        "purpose": "Menús y popovers."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tally-draw",
+        "value": "520ms cubic-bezier(0.16, 1, 0.3, 1) 80ms",
+        "purpose": "Trazo del palote propio al votar y de votos recién llegados en sala; desactivado con prefers-reduced-motion."
+      },
+      {
+        "name": "hover-fill",
+        "value": "120ms ease-out",
+        "purpose": "Fondo de filas e ítems del riel en hover."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--mui-palette-esc-stamp); outline-offset: 2px",
+      "onRail": "outline: 2px solid var(--mui-palette-esc-railInk); outline-offset: 1px"
+    },
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "900px",
+        "note": "Desde aquí el riel fijo reemplaza la barra móvil."
+      },
+      {
+        "name": "lg",
+        "value": "1200px"
+      }
+    ],
+    "cssVariables": {
+      "pattern": "var(--mui-palette-esc-<token>)",
+      "helper": "esc() en src/lib/theme.ts",
+      "colorSchemeSelector": "data"
+    }
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal en azul pasta: Proponer tema, Resolver tema, Marcar como discutido.",
+      "html": "<button class=\"ds-btn-primary\">Resolver tema</button>",
+      "css": ".ds-btn-primary{background:#2340c8;color:#fff;font-family:\"Atkinson Hyperlegible Next\",\"Atkinson Hyperlegible\",system-ui,sans-serif;font-weight:700;font-size:15px;padding:8px 16px;border:0;border-radius:3px;cursor:pointer;transition:background-color 120ms ease-out}.ds-btn-primary:hover{background:#1b33a3}.ds-btn-primary:focus-visible{outline:2px solid #55307f;outline-offset:2px;}"
+    },
+    {
+      "name": "Botón de contorno",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Acción secundaria; también los botones de voto no elegidos.",
+      "html": "<button class=\"ds-btn-outlined\">Editar</button>",
+      "css": ".ds-btn-outlined{background:transparent;color:#2340c8;font-family:\"Atkinson Hyperlegible Next\",\"Atkinson Hyperlegible\",system-ui,sans-serif;font-weight:700;font-size:15px;padding:8px 16px;border:1.5px solid #2340c8;border-radius:3px;cursor:pointer}.ds-btn-outlined:hover{background:#e7ebfb}.ds-btn-outlined:focus-visible{outline:2px solid #55307f;outline-offset:2px;}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo sobre hoja con filete; foco en azul pasta.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Lugar</span><input class=\"ds-input\" value=\"Sala del Consejo\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px}.ds-field-label{font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase;color:#686a71}.ds-input{font-family:\"Atkinson Hyperlegible Next\",\"Atkinson Hyperlegible\",system-ui,sans-serif;font-size:16px;color:#17181c;background:#fbfbf8;border:1px solid #d3d3cb;border-radius:3px;padding:8px 12px}.ds-input:hover{border-color:#686a71}.ds-input:focus{outline:none;border-color:#2340c8;box-shadow:inset 0 0 0 0.5px #2340c8}"
+    },
+    {
+      "name": "Riel de navegación",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Riel violeta de 232px; el ítem activo se invierte.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-rail-brand\">Consejo DCC</div><a class=\"ds-rail-item\" href=\"#\">Inicio</a><a class=\"ds-rail-item ds-active\" href=\"#\">Temas</a><a class=\"ds-rail-item\" href=\"#\">Sesiones</a></nav>",
+      "css": ".ds-rail{width:232px;background:#55307f;color:#f6f1fb;padding:24px 12px;display:flex;flex-direction:column;gap:4px;font-family:\"Atkinson Hyperlegible Next\",\"Atkinson Hyperlegible\",system-ui,sans-serif}.ds-rail-brand{font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:700;font-size:24px;padding:0 10px 20px;border-bottom:1px solid rgba(255,255,255,0.16);margin-bottom:12px}.ds-rail-item{color:#f6f1fb;text-decoration:none;font-weight:700;font-size:15px;padding:10px 12px;border-radius:3px;transition:background-color 120ms ease-out}.ds-rail-item:hover{background:rgba(255,255,255,0.08)}.ds-rail-item.ds-active{background:#f6f6f2;color:#55307f}.ds-rail-item:focus-visible{outline:2px solid #f6f1fb;outline-offset:1px}"
+    },
+    {
+      "name": "Estado y sello nuevo",
+      "kind": "chip",
+      "refersTo": "status-tag",
+      "description": "Estado en versal con filete en su color; sello violeta de novedad.",
+      "html": "<span class=\"ds-tag\">En discusión</span> <span class=\"ds-tag ds-tag-fav\">Aprobado</span> <span class=\"ds-seal\">1 nuevo</span>",
+      "css": ".ds-tag{font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase;display:inline-flex;color:#4f5158;border:1px solid currentColor;border-radius:2px;padding:4px 7px}.ds-tag-fav{color:#1d7a4f}.ds-seal{font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase;font-size:11px;color:#55307f;background:#ebe4f3;border:1px solid #55307f;border-radius:2px;padding:2px 5px}"
+    },
+    {
+      "name": "Casillas y emitidos",
+      "kind": "custom",
+      "refersTo": "casilla-sm",
+      "description": "Cifras en casillas de tinta y emitidos sobre habilitados.",
+      "html": "<span class=\"ds-cas\"><span>0</span><span>1</span></span> <span class=\"ds-emit\"><b>10</b> de 13</span>",
+      "css": ".ds-cas{display:inline-flex}.ds-cas span{width:22px;height:28px;display:grid;place-items:center;border:1px solid #17181c;border-left-width:0;font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:700;font-size:15px;color:#17181c;background:#fbfbf8;font-variant-numeric:tabular-nums}.ds-cas span:first-child{border-left-width:1px}.ds-emit{display:inline-flex;align-items:baseline;gap:4px;border:1.5px solid #17181c;padding:2px 8px;font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:600;font-size:13px;color:#4f5158}.ds-emit b{font-size:18px;color:#17181c;line-height:1.1}"
+    },
+    {
+      "name": "Tablero de palotes",
+      "kind": "custom",
+      "refersTo": "tally",
+      "description": "Palotes de a cinco por opción de voto; el trazo propio en azul pasta.",
+      "html": "<div class=\"ds-tally\"><span class=\"ds-tl ds-fav\">A favor</span><svg width=\"70\" height=\"28\" viewBox=\"0 0 70 28\"><g stroke=\"#1d7a4f\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M5 3L5 26\"/><path d=\"M12 2L13 26\"/><path d=\"M20 3L19 25\"/><path d=\"M27 2L28 26\"/><path d=\"M2 20L31 8\"/><path d=\"M42 3L42 26\"/></g><path class=\"ds-own\" d=\"M50 2L49 26\" stroke=\"#2340c8\" stroke-width=\"2.4\" stroke-linecap=\"round\" pathLength=\"200\"/></svg><span class=\"ds-cas\"><span>7</span></span><span class=\"ds-tl ds-con\">En contra</span><svg width=\"70\" height=\"28\" viewBox=\"0 0 70 28\"><path d=\"M5 3L6 26\" stroke=\"#b3301d\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg><span class=\"ds-cas\"><span>1</span></span></div>",
+      "css": ".ds-tally{display:grid;grid-template-columns:92px 1fr auto;align-items:center;column-gap:16px;row-gap:12px}.ds-tl{font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:600;font-size:12px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase;}.ds-fav{color:#1d7a4f}.ds-con{color:#b3301d}.ds-own{stroke-dasharray:200;stroke-dashoffset:200;animation:ds-draw 520ms cubic-bezier(0.16,1,0.3,1) 80ms forwards}@keyframes ds-draw{to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.ds-own{animation:none;stroke-dashoffset:0}}.ds-cas{display:inline-flex}.ds-cas span{width:22px;height:28px;display:grid;place-items:center;border:1px solid #17181c;font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:700;font-size:15px;background:#fbfbf8}"
+    },
+    {
+      "name": "Timbre",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "Timbre de goma girado que cierra lo resuelto.",
+      "html": "<span class=\"ds-stamp\">Aprobado</span>",
+      "css": ".ds-stamp{display:inline-block;font-family:\"Archivo Narrow\",\"Arial Narrow\",sans-serif;font-weight:700;font-size:15px;letter-spacing:0.14em;text-transform:uppercase;line-height:1;color:#1d7a4f;border:2px solid #1d7a4f;outline:1px solid #1d7a4f;outline-offset:3px;padding:6px 10px;transform:rotate(-2deg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El acta de escrutinio",
+    "overview": "Cada tema se lleva como el formulario de una mesa de votación: campos rotulados en versal estrecha, cifras escritas en casillas, palotes que suman voto a voto y un timbre de goma que cierra lo resuelto. La página es papel claro con tinta casi negra; la estructura se dibuja con filetes de un pixel y filetes de tinta de dos pixeles bajo cada encabezado. El color se reserva para funciones con nombre: violeta de timbre para el riel, los sellos y el foco; azul de lápiz pasta para lo que se presiona y para la marca propia; verde, rojo y ámbar de tinta para A favor, En contra y Más datos.\n\nLa densidad es de formulario oficial: columnas fijas, filas con identidad, rótulos sobre cada campo. Lo nuevo lleva un sello violeta hasta que la persona lo ve. El movimiento se limita al trazo: el palote propio se dibuja al votar y, en modo sala, los votos recién llegados se trazan en vivo. El modo oscuro aplica el mismo sistema sobre papel de calco oscuro, con tintas aclaradas.\n\nEl sistema rechaza el panel SaaS: tarjetas de métricas, chips de colores, botón flotante y sombras de profundidad sobre superficies en reposo.",
+    "keyCharacteristics": [
+      "Papel y tinta con tres acentos funcionales, sin color decorativo.",
+      "Filetes de 1px entre filas; filete de tinta de 2px bajo títulos de página y de sección.",
+      "Toda cifra que cuenta va en casilla con borde de tinta, en Archivo Narrow tabular.",
+      "Palotes agrupados de a cinco como firma del mundo, en tres escalas.",
+      "Esquinas de 3px; casillas y conteos en ángulo recto.",
+      "Un solo color de foco: violeta de timbre."
+    ],
+    "rules": [
+      {
+        "name": "The Pen Acts Rule",
+        "body": "El azul pasta marca solo lo que se puede presionar y la marca propia de la persona (su palote). Un elemento azul que no responde al clic es un error.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vote Ink Rule",
+        "body": "Verde, rojo y ámbar significan voto o desenlace. No se usan para decorar, para categorías ni para estados ajenos al ciclo del tema.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Focus Rule",
+        "body": "El foco de teclado es siempre un contorno violeta de timbre de 2px con 2px de separación (sobre el riel, en tinta de riel). Ningún otro color señala \"aquí\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Printed Label Rule",
+        "body": "Todo rótulo que nombra un campo, una columna o un estado va en Archivo Narrow versal con 0.08em de espaciado. Atkinson queda para lo que se lee como texto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Digits Face Rule",
+        "body": "Ninguna cifra se compone en Atkinson. La cara \"Escrutinio Cifras\" va primera en la pila del cuerpo y las tablas usan `tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Tarjetas, botones, filas y paneles no llevan sombra. Una superficie se separa con un filete o con un cambio de tono.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do poner toda cifra que cuente (orden, totales, emitidos, fechas) en casillas de borde tinta y Archivo Narrow tabular.",
+      "Do agrupar los votos en palotes de a cinco y trazar en azul pasta el palote propio.",
+      "Do cerrar cada encabezado de página y de sección con un filete de tinta de 2px y separar filas con filetes de 1px.",
+      "Do rotular campos, columnas y estados en Archivo Narrow 600 versal a 0.75rem con 0.08em.",
+      "Do marcar lo nuevo con el sello violeta hasta que la persona lo vea.",
+      "Do usar los tokens por variable CSS (`esc(\"…\")`) para que claro y oscuro cambien sin código adicional."
+    ],
+    "donts": [
+      "Don't usar azul pasta en elementos que no se presionan.",
+      "Don't usar verde, rojo o ámbar fuera de votos, desenlaces y avisos.",
+      "Don't construir tarjetas de métricas, chips de colores rellenos ni botones flotantes.",
+      "Don't dar sombra a superficies en reposo; la sombra pertenece a diálogos, menús y popovers.",
+      "Don't componer cifras en Atkinson Hyperlegible Next ni quitar \"Escrutinio Cifras\" de la pila del cuerpo.",
+      "Don't redondear casillas, emitidos ni conteos.",
+      "Don't usar un segundo color de foco."
+    ]
+  }
+}

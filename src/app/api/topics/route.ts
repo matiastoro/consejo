@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { notifyProvisionalVoteByEmail } from "@/lib/notify-email";
 import { prisma } from "@/lib/prisma";
-import { getAuthUser, unauthorized, forbidden, isDirector, canCreateTopics } from "@/lib/session";
+import { getAuthUser, unauthorized, forbidden, isDirector, canCreateTopics, countEligibleVoters, loadMembers } from "@/lib/session";
 import { Prisma } from "@prisma/client";
 
 export async function GET() {
@@ -40,19 +40,21 @@ export async function GET() {
     include: {
       author: { select: { id: true, name: true, roles: true } },
       votes: { select: { id: true, userId: true, voteType: true } },
+      provisionalVotes: { select: { userId: true, voteType: true } },
       comments: { select: { id: true, createdAt: true } },
       readStatuses: {
         where: { userId: user.id },
         select: { lastReadAt: true, lastCommentId: true },
       },
-      recusals: { where: { userId: user.id }, select: { id: true } },
+      recusals: { select: { userId: true } },
       _count: { select: { votes: true, comments: true } },
     },
     orderBy: [{ priority: "desc" }, { createdAt: "desc" }],
   });
+  const members = await loadMembers();
 
   const enriched = topics.map((topic) => {
-    const recused = topic.recusals.length > 0;
+    const recused = topic.recusals.some((r) => r.userId === user.id);
 
     // Tema vetado: solo título y descripción, sin datos de deliberación.
     if (recused) {
@@ -63,6 +65,7 @@ export async function GET() {
         status: topic.status,
         priority: topic.priority,
         inPersonOnly: topic.inPersonOnly,
+        requiresProvisionalVote: topic.requiresProvisionalVote,
         author: topic.author,
         createdAt: topic.createdAt,
         updatedAt: topic.updatedAt,
@@ -88,10 +91,17 @@ export async function GET() {
       status: topic.status,
       priority: topic.priority,
       inPersonOnly: topic.inPersonOnly,
+      requiresProvisionalVote: topic.requiresProvisionalVote,
       author: topic.author,
       createdAt: topic.createdAt,
       updatedAt: topic.updatedAt,
+      closedAt: topic.closedAt,
       recused: false,
+      eligibleVoters: countEligibleVoters(
+        members,
+        topic,
+        topic.recusals.map((r) => r.userId)
+      ),
       totalVotes: topic._count.votes,
       totalComments: topic._count.comments,
       unreadComments,
@@ -100,6 +110,13 @@ export async function GET() {
         A_FAVOR: topic.votes.filter((v) => v.voteType === "A_FAVOR").length,
         EN_CONTRA: topic.votes.filter((v) => v.voteType === "EN_CONTRA").length,
         MAS_DATOS: topic.votes.filter((v) => v.voteType === "MAS_DATOS").length,
+      },
+      myProvisionalVote:
+        topic.provisionalVotes.find((v) => v.userId === user.id)?.voteType ?? null,
+      provisionalSummary: {
+        A_FAVOR: topic.provisionalVotes.filter((v) => v.voteType === "A_FAVOR").length,
+        EN_CONTRA: topic.provisionalVotes.filter((v) => v.voteType === "EN_CONTRA").length,
+        MAS_DATOS: topic.provisionalVotes.filter((v) => v.voteType === "MAS_DATOS").length,
       },
     };
   });

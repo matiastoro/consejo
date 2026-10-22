@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-wayfinding.html"
+        ],
+        "createdAt": "2026-10-21T20:14:22.484Z",
+        "reason": "Claude: display de una línea (número de tema 44px y titular de banda 34px) en un boceto desechable de la ronda de decisión; interlineado ajustado intencional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-10-21T21:07:31.230Z",
+        "reason": "Claude: boceto desechable de la ronda de decisión; cada tarjeta muestra la tipografía de su propio mundo, no el sistema registrado en DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-10-21T21:07:31.262Z",
+        "reason": "Claude: boceto desechable de la ronda de decisión; cada tarjeta muestra la tipografía de su propio mundo, no el sistema registrado en DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-wayfinding.html"
+        ],
+        "createdAt": "2026-10-21T21:07:31.285Z",
+        "reason": "Claude: boceto desechable de la ronda de decisión; cada tarjeta muestra la tipografía de su propio mundo, no el sistema registrado en DESIGN.md"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          "src/app/sesiones/[id]/sala/page.tsx"
+        ],
+        "createdAt": "2026-10-22T09:59:44.593Z",
+        "reason": "Claude: escala de proyección del modo sala (pedido del usuario: tipografía grande, legible desde el fondo); DESIGN.md registra la escala de pantalla, no la de sala"
+      }
+    ]
+  }
+}

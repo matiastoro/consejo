@@ -1,23 +1,21 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
+import NextLink from "next/link";
 import DashboardLayout from "@/components/DashboardLayout";
 import NewSessionDialog from "./components/NewSessionDialog";
+import { Casillas } from "@/components/escrutinio/Tally";
+import { FieldLabel, Num, PageHeader, SESSION_STATUS, StatusTag, TabLabel } from "@/components/escrutinio/marks";
+import { useViewer } from "@/components/escrutinio/useViewer";
+import { dateParts, fmtLong, fmtTime } from "@/components/escrutinio/format";
+import { esc } from "@/lib/theme";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardActionArea from "@mui/material/CardActionArea";
-import Chip from "@mui/material/Chip";
-import Fab from "@mui/material/Fab";
+import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import AddIcon from "@mui/icons-material/Add";
-import EventIcon from "@mui/icons-material/Event";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 
 interface SessionItem {
   id: string;
@@ -29,141 +27,137 @@ interface SessionItem {
   discussedCount: number;
 }
 
-const statusColor: Record<string, "info" | "warning" | "success"> = {
-  SCHEDULED: "info",
-  IN_PROGRESS: "warning",
-  COMPLETED: "success",
-};
-
-const statusLabel: Record<string, string> = {
-  SCHEDULED: "Programada",
-  IN_PROGRESS: "En curso",
-  COMPLETED: "Completada",
-};
-
-const statusIcon: Record<string, React.ReactElement> = {
-  SCHEDULED: <EventIcon sx={{ fontSize: 16 }} />,
-  IN_PROGRESS: <PlayArrowIcon sx={{ fontSize: 16 }} />,
-  COMPLETED: <CheckCircleIcon sx={{ fontSize: 16 }} />,
-};
-
 export default function SesionesPage() {
-  const { data: session, status: authStatus } = useSession();
   const router = useRouter();
+  const viewer = useViewer();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [tab, setTab] = useState(0);
-
-  const roles = (session?.user as any)?.roles as string[] | undefined;
-  const isAdminUser = (session?.user as any)?.isAdmin as boolean | undefined;
-  const isDir = roles?.includes("DIRECTOR") || isAdminUser;
+  const [tab, setTab] = useState<"active" | "done">("active");
 
   const fetchSessions = useCallback(() => {
     fetch("/api/sessions")
       .then((r) => r.json())
       .then((data) => {
-        setSessions(data);
+        setSessions(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, []);
 
   useEffect(() => {
-    if (authStatus === "unauthenticated") router.replace("/auth/signin");
-  }, [authStatus, router]);
+    if (viewer.status === "unauthenticated") router.replace("/auth/signin");
+  }, [viewer.status, router]);
 
   useEffect(() => {
-    if (authStatus === "authenticated") fetchSessions();
-  }, [authStatus, fetchSessions]);
+    if (viewer.status === "authenticated") fetchSessions();
+  }, [viewer.status, fetchSessions]);
 
-  const filtered = sessions.filter((s) => {
-    if (tab === 0) return s.status === "SCHEDULED" || s.status === "IN_PROGRESS";
-    return s.status === "COMPLETED";
-  });
+  const active = sessions
+    .filter((s) => s.status !== "COMPLETED")
+    .sort((a, b) => +new Date(a.date) - +new Date(b.date));
+  const done = sessions.filter((s) => s.status === "COMPLETED");
+  const shown = tab === "active" ? active : done;
 
-  const activeCount = sessions.filter(
-    (s) => s.status === "SCHEDULED" || s.status === "IN_PROGRESS"
-  ).length;
-  const completedCount = sessions.filter((s) => s.status === "COMPLETED").length;
-
-  if (authStatus === "loading") return null;
+  if (viewer.status === "loading") return null;
 
   return (
     <DashboardLayout>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
-        <Typography variant="h4">Sesiones del Consejo</Typography>
-      </Box>
+      <Box sx={{ maxWidth: 980 }}>
+        <PageHeader
+          title="Sesiones del Consejo"
+          actions={
+            viewer.isDir && (
+              <Button variant="contained" onClick={() => setDialogOpen(true)}>
+                Agendar sesión
+              </Button>
+            )
+          }
+        />
 
-      <Tabs
-        value={tab}
-        onChange={(_, v) => setTab(v)}
-        sx={{ mb: 3, borderBottom: 1, borderColor: "divider" }}
-      >
-        <Tab label={`Activas (${activeCount})`} />
-        <Tab label={`Completadas (${completedCount})`} />
-      </Tabs>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mt: 1 }}>
+          <Tab value="active" label={<TabLabel label="Programadas y en curso" count={active.length} />} />
+          <Tab value="done" label={<TabLabel label="Completadas" count={done.length} />} />
+        </Tabs>
 
-      {loading ? (
-        Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} variant="rounded" height={100} sx={{ mb: 2 }} />
-        ))
-      ) : filtered.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 8 }}>
-          <Typography color="text.secondary">No hay sesiones</Typography>
+        <Box sx={{ mt: 3 }}>
+          {loading ? (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} variant="rectangular" height={88} />
+              ))}
+            </Box>
+          ) : shown.length === 0 ? (
+            <Box sx={{ py: 5, borderTop: `1px solid ${esc("ink")}` }}>
+              <Typography sx={{ color: esc("ink2") }}>
+                {tab === "active" ? "No hay sesiones programadas." : "Todavía no hay sesiones completadas."}
+              </Typography>
+              {tab === "active" && viewer.isDir && (
+                <Button variant="outlined" sx={{ mt: 2 }} onClick={() => setDialogOpen(true)}>
+                  Agendar sesión
+                </Button>
+              )}
+            </Box>
+          ) : (
+            <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, borderTop: `1px solid ${esc("ink")}` }}>
+              {shown.map((s) => {
+                const p = dateParts(s.date);
+                const st = SESSION_STATUS[s.status];
+                return (
+                  <Box
+                    component="li"
+                    key={s.id}
+                    onClick={() => router.push(`/sesiones/${s.id}`)}
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: { xs: "auto 1fr", sm: "auto 1fr auto" },
+                      columnGap: { xs: 2, sm: 3 },
+                      rowGap: 1.5,
+                      alignItems: "center",
+                      py: 2.25,
+                      borderBottom: `1px solid ${esc("rule")}`,
+                      cursor: "pointer",
+                      "&:hover": { background: esc("sunken"), boxShadow: `-8px 0 0 ${esc("sunken")}, 8px 0 0 ${esc("sunken")}` },
+                    }}
+                  >
+                    <Box sx={{ display: "flex", gap: 1 }} aria-hidden>
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                        <FieldLabel>Día</FieldLabel>
+                        <Casillas value={p.day} size="md" />
+                      </Box>
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+                        <FieldLabel>Mes</FieldLabel>
+                        <Casillas value={p.month} size="md" />
+                      </Box>
+                    </Box>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography component="h2" sx={{ fontWeight: 700, fontSize: "1.0625rem" }}>
+                        <Box
+                          component={NextLink}
+                          href={`/sesiones/${s.id}`}
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                          sx={{ color: esc("ink"), textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                        >
+                          {s.title}
+                        </Box>
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: esc("ink2"), mt: 0.25, "&::first-letter": { textTransform: "uppercase" } }}>
+                        {fmtLong(s.date)}, <Num>{fmtTime(s.date)}</Num>
+                      </Typography>
+                      <Typography variant="caption" sx={{ display: "block", color: esc("ink3"), mt: 0.25 }}>
+                        <Num>{s.discussedCount}</Num> de <Num>{s.totalTopics}</Num> {s.totalTopics === 1 ? "tema discutido" : "temas discutidos"} · creada por {s.createdBy.name}
+                      </Typography>
+                    </Box>
+                    <Box sx={{ gridColumn: { xs: "2", sm: "auto" } }}>
+                      {st && <StatusTag label={st.label} color={st.color} />}
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
         </Box>
-      ) : (
-        filtered.map((s) => (
-          <Card key={s.id} sx={{ mb: 2 }}>
-            <CardActionArea
-              onClick={() => router.push(`/sesiones/${s.id}`)}
-              sx={{ p: 2.5 }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
-                <Typography variant="h6" noWrap sx={{ flex: 1 }}>
-                  {s.title}
-                </Typography>
-                <Chip
-                  icon={statusIcon[s.status]}
-                  label={statusLabel[s.status]}
-                  color={statusColor[s.status]}
-                  size="small"
-                />
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2, mt: 1 }}>
-                <Typography variant="body2" color="text.secondary">
-                  {new Date(s.date).toLocaleDateString("es-CL", {
-                    weekday: "long",
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </Typography>
-                <Chip
-                  label={`${s.discussedCount}/${s.totalTopics} temas discutidos`}
-                  size="small"
-                  variant="outlined"
-                />
-                <Typography variant="caption" color="text.secondary">
-                  Creada por {s.createdBy.name}
-                </Typography>
-              </Box>
-            </CardActionArea>
-          </Card>
-        ))
-      )}
-
-      {isDir && (
-        <Fab
-          color="primary"
-          onClick={() => setDialogOpen(true)}
-          sx={{ position: "fixed", bottom: 24, right: 24 }}
-        >
-          <AddIcon />
-        </Fab>
-      )}
+      </Box>
 
       <NewSessionDialog
         open={dialogOpen}

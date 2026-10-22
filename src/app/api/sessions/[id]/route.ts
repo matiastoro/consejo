@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuthUser, unauthorized, isDirector } from "@/lib/session";
+import { getAuthUser, unauthorized, isDirector, countEligibleVoters, loadMembers } from "@/lib/session";
 import { sessionTopicCutoff } from "@/lib/session-topics";
 
 export async function GET(
@@ -47,9 +47,11 @@ export async function GET(
       provisionalVotes: {
         select: { id: true, userId: true, voteType: true },
       },
+      recusals: { select: { userId: true } },
     },
     orderBy: [{ priority: "desc" }, { createdAt: "desc" }],
   });
+  const members = await loadMembers();
 
   // Build a map of SessionTopic entries for this session (discussed status + custom order)
   const sessionTopicMap = new Map(
@@ -57,10 +59,13 @@ export async function GET(
   );
 
   // Merge: use custom order from SessionTopic if it exists, otherwise use topic priority
-  const mergedTopics = allTopics.map((topic) => {
+  const mergedTopics = allTopics.map(({ recusals, ...topic }) => {
     const st = sessionTopicMap.get(topic.id);
     return {
-      topic,
+      topic: {
+        ...topic,
+        eligibleVoters: countEligibleVoters(members, topic, recusals.map((r) => r.userId)),
+      },
       discussed: st?.discussed ?? false,
       discussedAt: st?.discussedAt ?? null,
       customOrder: st?.order ?? null,

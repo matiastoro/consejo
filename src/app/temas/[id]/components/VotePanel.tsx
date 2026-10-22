@@ -1,212 +1,132 @@
 "use client";
 
 import { useState } from "react";
-import { useI18n } from "@/lib/i18n/I18nProvider";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
-import ButtonGroup from "@mui/material/ButtonGroup";
-import Chip from "@mui/material/Chip";
-import LinearProgress from "@mui/material/LinearProgress";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemAvatar from "@mui/material/ListItemAvatar";
-import ListItemText from "@mui/material/ListItemText";
-import Avatar from "@mui/material/Avatar";
-import Collapse from "@mui/material/Collapse";
-import IconButton from "@mui/material/IconButton";
-import ThumbUpIcon from "@mui/icons-material/ThumbUp";
-import ThumbDownIcon from "@mui/icons-material/ThumbDown";
-import HelpIcon from "@mui/icons-material/Help";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import { TallyBoard, VOTE_META, VOTE_ORDER, VoteType } from "@/components/escrutinio/Tally";
+import { Emitidos, FieldLabel } from "@/components/escrutinio/marks";
+import { esc } from "@/lib/theme";
 
 interface Props {
   topicId: string;
+  // "provisional": informativo, decide si se sigue discutiendo.
+  kind: "final" | "provisional";
   votes: {
     id: string;
     voteType: string;
-    user: { id: string; name: string; roles: string[]; image?: string | null };
+    user: { id: string; name: string };
   }[];
   myVote: string | null;
-  voteSummary: { A_FAVOR: number; EN_CONTRA: number; MAS_DATOS: number };
+  eligible?: number;
   canVote: boolean;
+  // false en temas resueltos: se muestra el escrutinio sin botones.
+  open: boolean;
   onVoted: () => void;
 }
 
-export default function VotePanel({
-  topicId,
-  votes,
-  myVote,
-  voteSummary,
-  canVote,
-  onVoted,
-}: Props) {
-  const { t } = useI18n();
+// Escrutinio de un tema: palotes por opción con los nombres, emitidos sobre
+// habilitados y, si corresponde, los tres botones para votar.
+export default function VotePanel({ topicId, kind, votes, myVote, eligible, canVote, open, onVoted }: Props) {
   const [loading, setLoading] = useState(false);
-  const [showVoters, setShowVoters] = useState(false);
+  const [justVoted, setJustVoted] = useState(false);
+  const [error, setError] = useState(false);
 
-  const total = voteSummary.A_FAVOR + voteSummary.EN_CONTRA + voteSummary.MAS_DATOS;
+  const summary = {
+    A_FAVOR: votes.filter((v) => v.voteType === "A_FAVOR").length,
+    EN_CONTRA: votes.filter((v) => v.voteType === "EN_CONTRA").length,
+    MAS_DATOS: votes.filter((v) => v.voteType === "MAS_DATOS").length,
+  };
+  const names = Object.fromEntries(
+    VOTE_ORDER.map((t) => [t, votes.filter((v) => v.voteType === t).map((v) => v.user.name)])
+  ) as Record<VoteType, string[]>;
 
-  const handleVote = async (voteType: string) => {
+  const handleVote = async (voteType: VoteType) => {
+    if (voteType === myVote) return;
     setLoading(true);
-    await fetch(`/api/topics/${topicId}/vote`, {
+    setError(false);
+    const res = await fetch(`/api/topics/${topicId}/${kind === "final" ? "vote" : "provisional-vote"}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ voteType }),
-    });
+    }).catch(() => null);
     setLoading(false);
+    if (!res?.ok) {
+      setError(true);
+      return;
+    }
+    setJustVoted(true);
     onVoted();
   };
 
-  const voteColor = (type: string) => {
-    switch (type) {
-      case "A_FAVOR": return "#27ae60";
-      case "EN_CONTRA": return "#e74c3c";
-      case "MAS_DATOS": return "#f39c12";
-      default: return "grey";
-    }
-  };
-
-  const voteIcon = (type: string) => {
-    switch (type) {
-      case "A_FAVOR": return <ThumbUpIcon fontSize="small" />;
-      case "EN_CONTRA": return <ThumbDownIcon fontSize="small" />;
-      case "MAS_DATOS": return <HelpIcon fontSize="small" />;
-      default: return null;
-    }
-  };
-
   return (
-    <Card>
-      <CardContent>
-        <Typography variant="h6" sx={{ mb: 2 }}>
-          {t("votes.results")}
+    <Box component="section" id="votar" aria-labelledby="escrutinio-h" sx={{ scrollMarginTop: 80 }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, pb: 1.5, borderBottom: `2px solid ${esc("ink")}` }}>
+        <Typography id="escrutinio-h" variant="h2">
+          {kind === "final" ? "Escrutinio" : "Voto provisorio"}
         </Typography>
-
-        {[
-          { type: "A_FAVOR", label: t("votes.inFavor"), count: voteSummary.A_FAVOR },
-          { type: "EN_CONTRA", label: t("votes.against"), count: voteSummary.EN_CONTRA },
-          { type: "MAS_DATOS", label: t("votes.moreData"), count: voteSummary.MAS_DATOS },
-        ].map((item) => (
-          <Box key={item.type} sx={{ mb: 1.5 }}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                <Box sx={{ color: voteColor(item.type) }}>{voteIcon(item.type)}</Box>
-                <Typography variant="body2">{item.label}</Typography>
-              </Box>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {item.count}
-              </Typography>
-            </Box>
-            <LinearProgress
-              variant="determinate"
-              value={total > 0 ? (item.count / total) * 100 : 0}
-              sx={{
-                height: 8,
-                borderRadius: 4,
-                bgcolor: "action.hover",
-                "& .MuiLinearProgress-bar": {
-                  bgcolor: voteColor(item.type),
-                  borderRadius: 4,
-                },
-              }}
-            />
-          </Box>
-        ))}
-
-        {canVote && (
-          <Box sx={{ mt: 3, mb: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              {myVote ? t("votes.changeVote") : t("votes.yourVote")}
-            </Typography>
-            <ButtonGroup fullWidth disabled={loading}>
-              <Button
-                variant={myVote === "A_FAVOR" ? "contained" : "outlined"}
-                color="success"
-                startIcon={<ThumbUpIcon />}
-                onClick={() => handleVote("A_FAVOR")}
-              >
-                {t("votes.inFavor")}
-              </Button>
-              <Button
-                variant={myVote === "EN_CONTRA" ? "contained" : "outlined"}
-                color="error"
-                startIcon={<ThumbDownIcon />}
-                onClick={() => handleVote("EN_CONTRA")}
-              >
-                {t("votes.against")}
-              </Button>
-              <Button
-                variant={myVote === "MAS_DATOS" ? "contained" : "outlined"}
-                color="warning"
-                startIcon={<HelpIcon />}
-                onClick={() => handleVote("MAS_DATOS")}
-              >
-                {t("votes.moreData")}
-              </Button>
-            </ButtonGroup>
-          </Box>
-        )}
-
-        <Box sx={{ mt: 2 }}>
-          <Box
-            sx={{ display: "flex", alignItems: "center", cursor: "pointer" }}
-            onClick={() => setShowVoters(!showVoters)}
-          >
-            <Typography variant="body2" color="text.secondary">
-              Ver votantes ({votes.length})
-            </Typography>
-            <IconButton size="small">
-              {showVoters ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-            </IconButton>
-          </Box>
-          <Collapse in={showVoters}>
-            <List dense>
-              {votes.map((vote) => (
-                <ListItem key={vote.id} disableGutters>
-                  <ListItemAvatar>
-                    <Avatar
-                      src={vote.user.image ?? undefined}
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        fontSize: 13,
-                        bgcolor: voteColor(vote.voteType),
-                      }}
-                    >
-                      {vote.user.name[0]}
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary={vote.user.name}
-                    secondary={t(
-                      `votes.${
-                        vote.voteType === "A_FAVOR"
-                          ? "inFavor"
-                          : vote.voteType === "EN_CONTRA"
-                          ? "against"
-                          : "moreData"
-                      }`
-                    )}
-                    slotProps={{
-                      secondary: {
-                        sx: {
-                          color: voteColor(vote.voteType),
-                          fontWeight: 600,
-                          fontSize: 12,
-                        },
-                      },
-                    }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Collapse>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <FieldLabel>Emitidos</FieldLabel>
+          <Emitidos total={votes.length} eligible={eligible} />
         </Box>
-      </CardContent>
-    </Card>
+      </Box>
+      {kind === "provisional" && (
+        <Typography variant="body2" sx={{ color: esc("ink2"), mt: 1.5 }}>
+          Es informativo: ayuda a decidir si se sigue discutiendo o se pasa a la votación final.
+        </Typography>
+      )}
+
+      <Box sx={{ mt: 2.5 }}>
+        <TallyBoard summary={summary} myVote={myVote} animateOwn={justVoted} names={names} />
+      </Box>
+
+      {open && canVote && (
+        <Box sx={{ mt: 3, pt: 2, borderTop: `1px solid ${esc("rule")}` }}>
+          <FieldLabel sx={{ display: "block", mb: 1.25 }}>
+            {myVote ? "Tu voto · puedes cambiarlo" : "Tu voto"}
+          </FieldLabel>
+          <Box role="radiogroup" aria-label="Tu voto" sx={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1 }}>
+            {VOTE_ORDER.map((type) => {
+              const selected = myVote === type;
+              return (
+                <Button
+                  key={type}
+                  role="radio"
+                  aria-checked={selected}
+                  variant={selected ? "contained" : "outlined"}
+                  disabled={loading}
+                  onClick={() => handleVote(type)}
+                  sx={{
+                    flexDirection: "column",
+                    gap: 0.75,
+                    py: 1.25,
+                    px: 1,
+                    lineHeight: 1.2,
+                    "&.Mui-disabled": selected ? { color: "#fff", background: esc("penFill"), opacity: 0.7 } : {},
+                  }}
+                >
+                  <Box
+                    component="span"
+                    aria-hidden
+                    sx={{ width: 18, height: 3, background: selected ? "currentColor" : VOTE_META[type].color }}
+                  />
+                  {VOTE_META[type].label}
+                </Button>
+              );
+            })}
+          </Box>
+          {error && (
+            <Typography variant="body2" role="alert" sx={{ color: esc("con"), mt: 1.25 }}>
+              No se pudo registrar el voto. Revisa tu conexión e inténtalo de nuevo.
+            </Typography>
+          )}
+        </Box>
+      )}
+      {open && !canVote && (
+        <Typography variant="body2" sx={{ color: esc("ink2"), mt: 2.5 }}>
+          Tu cargo actual no tiene derecho a voto en este tema.
+        </Typography>
+      )}
+    </Box>
   );
 }

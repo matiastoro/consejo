@@ -77,3 +77,22 @@ export function canViewTopic(
   }
   return true;
 }
+
+// Cuántas personas pueden votar un tema hoy: cargo con voto vigente, el tema
+// dentro de sus periodos y sin veto por conflicto de interés. Es el denominador
+// de "10 de 13" en la interfaz.
+export function countEligibleVoters(
+  members: { id: string; roles: string[]; isAdmin: boolean; membershipPeriods: PeriodLike[] }[],
+  topic: { status: string; authorId: string; createdAt: Date },
+  recusedIds: string[],
+  at: Date = new Date()
+): number {
+  return members.filter((m) => {
+    const roles = effectiveRoles(m.roles, m.membershipPeriods, at);
+    return (
+      canVote(roles) &&
+      !recusedIds.includes(m.id) &&
+      canViewTopic({ ...m, effectiveRoles: roles }, topic)
+    );
+  }).length;
+}

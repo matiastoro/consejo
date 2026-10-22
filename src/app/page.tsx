@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import { esc } from "@/lib/theme";
 
 export default function Home() {
   const { status } = useSession();
@@ -19,15 +20,8 @@ export default function Home() {
   }, [status, router]);
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <CircularProgress />
+    <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center", background: esc("paper") }}>
+      <CircularProgress color="secondary" />
     </Box>
   );
 }

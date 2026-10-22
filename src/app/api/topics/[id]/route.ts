@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { notifyProvisionalVoteByEmail } from "@/lib/notify-email";
 import { prisma } from "@/lib/prisma";
-import { getAuthUser, unauthorized, forbidden, isDirector, canViewTopic, isRecused } from "@/lib/session";
+import { getAuthUser, unauthorized, forbidden, isDirector, canViewTopic, isRecused, countEligibleVoters, loadMembers, effectiveRoles } from "@/lib/session";
+import type { PeriodLike } from "@/lib/session";
 
 export async function GET(
   _request: NextRequest,
@@ -25,7 +26,7 @@ export async function GET(
       },
       comments: {
         include: {
-          user: { select: { id: true, name: true, roles: true, image: true } },
+          user: { select: { id: true, name: true, roles: true, image: true, membershipPeriods: true } },
           attachments: true,
         },
         orderBy: { createdAt: "asc" },
@@ -38,7 +39,7 @@ export async function GET(
       },
       notes: {
         include: {
-          user: { select: { id: true, name: true, roles: true, image: true } },
+          user: { select: { id: true, name: true, roles: true, image: true, membershipPeriods: true } },
           attachments: true,
         },
         orderBy: { createdAt: "desc" },
@@ -91,10 +92,27 @@ export async function GET(
 
   const myVote = topic.votes.find((v) => v.userId === user.id);
   const myProvisionalVote = topic.provisionalVotes.find((v) => v.userId === user.id);
+  const [members, recusals] = await Promise.all([
+    loadMembers(),
+    prisma.topicRecusal.findMany({ where: { topicId: id }, select: { userId: true } }),
+  ]);
+
+  // Cargo de cada autor a la fecha de su intervención (para el rótulo en la
+  // discusión); los periodos no salen al cliente.
+  const withCargo = <T extends { createdAt: Date; user: { roles: string[]; membershipPeriods: PeriodLike[] } }>(
+    items: T[]
+  ) =>
+    items.map(({ user: { membershipPeriods, ...u }, ...rest }) => ({
+      ...rest,
+      user: { ...u, roles: effectiveRoles(u.roles, membershipPeriods, rest.createdAt) },
+    }));
 
   return NextResponse.json({
     ...topic,
+    comments: withCargo(topic.comments),
+    notes: withCargo(topic.notes),
     recused: false,
+    eligibleVoters: countEligibleVoters(members, topic, recusals.map((r) => r.userId)),
     myVote: myVote?.voteType ?? null,
     myProvisionalVote: myProvisionalVote?.voteType ?? null,
   });

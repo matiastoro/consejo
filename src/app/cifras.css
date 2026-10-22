@@ -1,0 +1,27 @@
+/* Cifras de formulario: todos los dígitos de la interfaz se componen en Archivo
+   Narrow, la letra de los rótulos impresos. La letra de texto (Atkinson
+   Hyperlegible Next) lleva el cero barrado y no trae alternativa sin barra. */
+@font-face {
+  font-family: "Escrutinio Cifras";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/archivo-narrow/files/archivo-narrow-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Escrutinio Cifras";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/archivo-narrow/files/archivo-narrow-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+@font-face {
+  font-family: "Escrutinio Cifras";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}

@@ -3,15 +3,13 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { Tally } from "@/components/escrutinio/Tally";
+import { FieldLabel } from "@/components/escrutinio/marks";
+import { esc, LABEL_FONT } from "@/lib/theme";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
-import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
-import LoginIcon from "@mui/icons-material/Login";
 
 function SignInForm() {
   const { t } = useI18n();
@@ -38,43 +36,59 @@ function SignInForm() {
     <Box
       sx={{
         minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        bgcolor: "background.default",
-        p: 2,
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "minmax(320px, 44%) 1fr" },
+        background: esc("paper"),
       }}
     >
-      <Card sx={{ maxWidth: 440, width: "100%" }}>
-        <CardContent sx={{ p: 4 }}>
-          <Box sx={{ textAlign: "center", mb: 4 }}>
-            <Box
-              sx={{
-                width: 56,
-                height: 56,
-                borderRadius: 3,
-                bgcolor: "primary.main",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "white",
-                mb: 2,
-              }}
-            >
-              <AccountBalanceIcon sx={{ fontSize: 30 }} />
-            </Box>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>
-              {t("auth.title")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              {t("auth.subtitle")}
-            </Typography>
-          </Box>
+      <Box
+        sx={{
+          background: esc("rail"),
+          color: esc("railInk"),
+          px: { xs: 3, md: 6 },
+          py: { xs: 4, md: 6 },
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: 4,
+        }}
+      >
+        <Box>
+          <Typography
+            component="p"
+            sx={{ fontFamily: LABEL_FONT, fontWeight: 700, fontSize: { xs: "2.75rem", md: "4.5rem" }, lineHeight: 0.98, letterSpacing: "-0.015em" }}
+          >
+            Consejo
+            <br />
+            DCC
+          </Typography>
+          <Typography sx={{ mt: 2, fontSize: "1.0625rem", color: esc("railMuted"), maxWidth: "28ch" }}>
+            {t("auth.title")} · {t("auth.subtitle")}
+          </Typography>
+          <FieldLabel color={esc("railMuted")} sx={{ display: "block", mt: 1.5 }}>
+            Universidad de Chile
+          </FieldLabel>
+        </Box>
+        <Box sx={{ display: { xs: "none", md: "block" }, color: esc("railInk"), opacity: 0.9 }} aria-hidden>
+          <Tally count={13} color="currentColor" size="xl" />
+        </Box>
+      </Box>
+
+      <Box sx={{ display: "flex", alignItems: "center", px: { xs: 3, md: 8 }, py: 6 }}>
+        <Box sx={{ width: "100%", maxWidth: 420 }}>
+          <Typography variant="h1" sx={{ pb: 2, borderBottom: `2px solid ${esc("ink")}` }}>
+            {t("auth.signIn")}
+          </Typography>
+          <Typography sx={{ mt: 2.5, color: esc("ink2") }}>
+            Entra con tu cuenta institucional. El acceso está habilitado solo para las personas registradas por la administración.
+          </Typography>
 
           {authError && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {authError}
-            </Alert>
+            <Box role="alert" sx={{ mt: 3, p: 2, border: `1px solid ${esc("con")}`, background: esc("conTint"), borderRadius: "3px" }}>
+              <Typography variant="body2" sx={{ color: esc("ink") }}>
+                {authError}
+              </Typography>
+            </Box>
           )}
 
           <Button
@@ -84,13 +98,17 @@ function SignInForm() {
             href={vtiLoginUrl}
             onClick={rememberCallback}
             disabled={!vtiLoginUrl}
-            startIcon={<LoginIcon />}
-            sx={{ py: 1.5, fontSize: "0.95rem" }}
+            sx={{ mt: 4, py: 1.75 }}
           >
             {t("auth.signInWith")}
           </Button>
-        </CardContent>
-      </Card>
+          {!vtiLoginUrl && (
+            <Typography variant="caption" sx={{ display: "block", mt: 1.5, color: esc("con") }}>
+              Falta configurar NEXT_PUBLIC_VTI_LOGIN_URL en el servidor.
+            </Typography>
+          )}
+        </Box>
+      </Box>
     </Box>
   );
 }
@@ -99,14 +117,7 @@ export default function SignInPage() {
   return (
     <Suspense
       fallback={
-        <Box
-          sx={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+        <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
           <CircularProgress />
         </Box>
       }

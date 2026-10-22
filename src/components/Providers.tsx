@@ -1,56 +1,29 @@
 "use client";
 
 import { SessionProvider } from "next-auth/react";
-import { ThemeProvider } from "@mui/material/styles";
+import { ThemeProvider, useColorScheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import { getTheme, ThemeMode } from "@/lib/theme";
-import { createContext, useState, useMemo, useEffect, useContext } from "react";
+import theme from "@/lib/theme";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
-interface ColorModeContextValue {
-  mode: ThemeMode;
-  setMode: (mode: ThemeMode) => void;
-}
+export type ThemeMode = "light" | "dark";
 
-export const ColorModeContext = createContext<ColorModeContextValue>({
-  mode: "dark",
-  setMode: () => {},
-});
-
+// Modo resuelto (si la persona no eligió, el del sistema) y un cambio manual
+// que MUI recuerda en localStorage.
 export function useColorMode() {
-  return useContext(ColorModeContext);
+  const { mode, systemMode, setMode } = useColorScheme();
+  const resolved: ThemeMode = (mode === "system" ? systemMode : mode) ?? "light";
+  return { mode: resolved, setMode: (m: ThemeMode) => setMode(m) };
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>("dark");
-
-  useEffect(() => {
-    const saved = localStorage.getItem("themeMode") as ThemeMode;
-    if (saved) setModeState(saved);
-  }, []);
-
-  const colorMode = useMemo(
-    () => ({
-      mode,
-      setMode: (newMode: ThemeMode) => {
-        localStorage.setItem("themeMode", newMode);
-        setModeState(newMode);
-      },
-    }),
-    [mode]
-  );
-
-  const theme = useMemo(() => getTheme(mode), [mode]);
-
   return (
     <SessionProvider>
       <I18nProvider>
-        <ColorModeContext.Provider value={colorMode}>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            {children}
-          </ThemeProvider>
-        </ColorModeContext.Provider>
+        <ThemeProvider theme={theme} defaultMode="system" disableTransitionOnChange>
+          <CssBaseline enableColorScheme />
+          {children}
+        </ThemeProvider>
       </I18nProvider>
     </SessionProvider>
   );

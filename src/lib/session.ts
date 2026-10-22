@@ -13,8 +13,23 @@ export {
   isDirector,
   canCreateTopics,
   canViewTopic,
+  countEligibleVoters,
 } from "./roles";
 export type { PeriodLike } from "./roles";
+
+// Miembros con algún periodo, para contar votantes habilitados por tema
+// (countEligibleVoters). Una sola consulta por request.
+export function loadMembers() {
+  return prisma.user.findMany({
+    where: { membershipPeriods: { some: {} } },
+    select: {
+      id: true,
+      roles: true,
+      isAdmin: true,
+      membershipPeriods: { select: { role: true, startDate: true, endDate: true } },
+    },
+  });
+}
 
 export async function getAuthUser() {
   const session = await getServerSession(authOptions);

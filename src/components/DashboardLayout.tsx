@@ -3,41 +3,27 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
+import NextLink from "next/link";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useColorMode } from "./Providers";
-import AppBar from "@mui/material/AppBar";
+import { useViewer } from "./escrutinio/useViewer";
+import { FieldLabel } from "./escrutinio/marks";
+import { fmtDateTime } from "./escrutinio/format";
+import { esc, labelStyle, LABEL_FONT } from "@/lib/theme";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
-import Avatar from "@mui/material/Avatar";
-import Chip from "@mui/material/Chip";
 import Tooltip from "@mui/material/Tooltip";
-import Divider from "@mui/material/Divider";
-import Badge from "@mui/material/Badge";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
-import Alert from "@mui/material/Alert";
+import Popover from "@mui/material/Popover";
 import Button from "@mui/material/Button";
 import Switch from "@mui/material/Switch";
-import FormControlLabel from "@mui/material/FormControlLabel";
+import ButtonBase from "@mui/material/ButtonBase";
 import MenuIcon from "@mui/icons-material/Menu";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import ForumIcon from "@mui/icons-material/Forum";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import LogoutIcon from "@mui/icons-material/Logout";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import LocalFireDepartmentIcon from "@mui/icons-material/LocalFireDepartment";
-import TranslateIcon from "@mui/icons-material/Translate";
-import NotificationsIcon from "@mui/icons-material/Notifications";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 
 interface NotificationItem {
   id: string;
@@ -50,7 +36,7 @@ interface NotificationItem {
   createdAt: string;
 }
 
-const DRAWER_WIDTH = 260;
+const RAIL = 232;
 
 export default function DashboardLayout({
   children,
@@ -62,17 +48,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const { t, toggleLocale, locale } = useI18n();
   const { mode, setMode } = useColorMode();
+  const viewer = useViewer();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifAnchor, setNotifAnchor] = useState<null | HTMLElement>(null);
   const [emailNotifications, setEmailNotifications] = useState(true);
-
-  const roles = (session?.user as any)?.roles as string[] | undefined;
-  const primaryRole = roles?.[0];
-  const isAdmin = (session?.user as any)?.isAdmin as boolean | undefined;
-  const impersonating = (session?.user as any)?.impersonating as boolean | undefined;
-  const realName = (session?.user as any)?.realName as string | undefined;
 
   const stopImpersonating = async () => {
     await update({ impersonate: null });
@@ -135,85 +116,157 @@ export default function DashboardLayout({
   };
 
   const navItems = [
-    { label: t("nav.dashboard"), path: "/dashboard", icon: <DashboardIcon /> },
-    { label: t("nav.topics"), path: "/temas", icon: <ForumIcon /> },
-    { label: "Sesiones", path: "/sesiones", icon: <EventNoteIcon /> },
-    ...(isAdmin
-      ? [{ label: "Administración", path: "/admin", icon: <AdminPanelSettingsIcon /> }]
-      : []),
+    { label: t("nav.dashboard"), path: "/dashboard" },
+    { label: t("nav.topics"), path: "/temas" },
+    { label: t("nav.sessions"), path: "/sesiones" },
+    ...(viewer.isAdmin ? [{ label: "Administración", path: "/admin" }] : []),
   ];
+  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
-  const drawer = (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box sx={{ p: 2.5, display: "flex", alignItems: "center", gap: 1.5 }}>
+  const bellButton = (sx?: object) => (
+    <Tooltip title={t("nav.notifications")}>
+      <IconButton
+        onClick={(e) => setNotifAnchor(e.currentTarget)}
+        aria-label={`${t("nav.notifications")}${unreadCount ? `, ${unreadCount} sin leer` : ""}`}
+        sx={{ color: "inherit", position: "relative", ...sx }}
+      >
+        <NotificationsNoneOutlinedIcon fontSize="small" />
+        {unreadCount > 0 && (
+          <Box
+            component="span"
+            sx={{
+              position: "absolute",
+              top: 2,
+              right: 0,
+              minWidth: 18,
+              height: 18,
+              px: "4px",
+              display: "grid",
+              placeItems: "center",
+              background: esc("railInk"),
+              color: esc("rail"),
+              fontFamily: LABEL_FONT,
+              fontWeight: 700,
+              fontSize: 11,
+              borderRadius: "2px",
+            }}
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </Box>
+        )}
+      </IconButton>
+    </Tooltip>
+  );
+
+  const rail = (
+    <Box
+      sx={{
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        background: esc("rail"),
+        color: esc("railInk"),
+      }}
+    >
+      <Box sx={{ px: 2.75, pt: 3, pb: 2.5, borderBottom: `1px solid ${esc("railLine")}` }}>
         <Box
+          component={NextLink}
+          href="/dashboard"
           sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 2,
-            bgcolor: "primary.main",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "white",
-            fontWeight: 800,
-            fontSize: 18,
+            display: "block",
+            fontFamily: LABEL_FONT,
+            fontWeight: 700,
+            fontSize: "1.625rem",
+            lineHeight: 1.05,
+            color: "inherit",
+            textDecoration: "none",
           }}
         >
-          C
+          Consejo DCC
         </Box>
-        <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-            Consejo DCC
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            U. de Chile
-          </Typography>
-        </Box>
+        <FieldLabel color={esc("railMuted")} sx={{ display: "block", mt: 0.75 }}>
+          Universidad de Chile
+        </FieldLabel>
       </Box>
-      <Divider />
-      <List sx={{ flex: 1, px: 1, pt: 1 }}>
-        {navItems.map((item) => (
-          <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
-            <ListItemButton
-              selected={pathname === item.path}
-              onClick={() => {
-                router.push(item.path);
-                setMobileOpen(false);
+      <Box component="nav" aria-label="Principal" sx={{ px: 1.5, py: 2, display: "flex", flexDirection: "column", gap: "2px", flex: 1 }}>
+        {navItems.map((item) => {
+          const active = isActive(item.path);
+          return (
+            <ButtonBase
+              key={item.path}
+              component={NextLink}
+              href={item.path}
+              onClick={() => setMobileOpen(false)}
+              aria-current={active ? "page" : undefined}
+              sx={{
+                justifyContent: "flex-start",
+                px: 1.5,
+                py: 1.25,
+                borderRadius: "3px",
+                fontWeight: 700,
+                fontSize: "0.9375rem",
+                color: active ? esc("rail") : esc("railInk"),
+                background: active ? esc("paper") : "transparent",
+                transition: "background-color 120ms ease-out",
+                "&:hover": { background: active ? esc("paper") : "rgba(255,255,255,0.08)" },
+                "&.Mui-focusVisible": { outline: `2px solid ${esc("railInk")}`, outlineOffset: 1 },
+                ...(active && { color: mode === "light" ? esc("rail") : esc("stamp") }),
               }}
-              sx={{ borderRadius: 2 }}
             >
-              <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
-              <ListItemText primary={item.label} />
-            </ListItemButton>
-          </ListItem>
-        ))}
-      </List>
-      <Divider />
-      {session?.user && (
-        <Box sx={{ p: 2, display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Avatar
-            src={session.user.image ?? undefined}
-            sx={{ width: 32, height: 32, bgcolor: "primary.main", fontSize: 14 }}
+              {item.label}
+            </ButtonBase>
+          );
+        })}
+      </Box>
+
+      <Box sx={{ px: 1.5, pb: 1, display: "flex", alignItems: "center", gap: 0.5, color: esc("railInk") }}>
+        {bellButton({ display: { xs: "none", md: "inline-flex" } })}
+        <Tooltip title={locale === "es" ? "Cambiar a inglés" : "Switch to Spanish"}>
+          <Button
+            onClick={toggleLocale}
+            size="small"
+            sx={{ color: "inherit", minWidth: 0, px: 1, ...labelStyle, fontSize: "0.8125rem" }}
           >
-            {session.user.name?.[0]?.toUpperCase() ?? "U"}
-          </Avatar>
+            {locale === "es" ? "ES" : "EN"}
+          </Button>
+        </Tooltip>
+        <Tooltip title={mode === "light" ? "Modo oscuro" : "Modo claro"}>
+          <IconButton onClick={() => setMode(mode === "light" ? "dark" : "light")} sx={{ color: "inherit" }}>
+            {mode === "light" ? <DarkModeOutlinedIcon fontSize="small" /> : <LightModeOutlinedIcon fontSize="small" />}
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      {session?.user && (
+        <Box
+          sx={{
+            mx: 1.5,
+            px: 1.25,
+            py: 2,
+            borderTop: `1px solid ${esc("railLine")}`,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: "0.9375rem", lineHeight: 1.3 }} noWrap>
               {session.user.name}
             </Typography>
-            {primaryRole && (
-              <Chip
-                label={t(`roles.${primaryRole}`)}
-                size="small"
-                variant="outlined"
-                sx={{ height: 20, fontSize: 11, mt: 0.25 }}
-              />
+            {viewer.cargo && (
+              <FieldLabel color={esc("railMuted")} sx={{ display: "block", mt: 0.5 }}>
+                {t(`roles.${viewer.cargo}`)}
+                {viewer.isAdmin && viewer.cargo !== null ? " · Admin" : ""}
+              </FieldLabel>
             )}
           </Box>
           <Tooltip title={t("nav.logout")}>
-            <IconButton size="small" onClick={() => signOut({ callbackUrl: "/auth/signin" })}>
-              <LogoutIcon fontSize="small" />
+            <IconButton
+              onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+              aria-label={t("nav.logout")}
+              sx={{ color: "inherit" }}
+            >
+              <LogoutOutlinedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
         </Box>
@@ -222,187 +275,169 @@ export default function DashboardLayout({
   );
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      <AppBar
-        position="fixed"
+    <Box sx={{ display: "flex", minHeight: "100vh", background: esc("paper") }}>
+      {/* Barra superior solo en pantallas angostas */}
+      <Box
+        component="header"
         sx={{
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          ml: { md: `${DRAWER_WIDTH}px` },
+          display: { xs: "flex", md: "none" },
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 56,
+          zIndex: 1100,
+          alignItems: "center",
+          gap: 1,
+          px: 1,
+          background: esc("rail"),
+          color: esc("railInk"),
         }}
       >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            sx={{ mr: 2, display: { md: "none" } }}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Box sx={{ flex: 1 }} />
-          <Tooltip title="Notificaciones">
-            <IconButton
-              size="small"
-              sx={{ mr: 1 }}
-              onClick={(e) => setNotifAnchor(e.currentTarget)}
-            >
-              <Badge badgeContent={unreadCount} color="error" max={99}>
-                <NotificationsIcon fontSize="small" />
-              </Badge>
-            </IconButton>
-          </Tooltip>
-          <Menu
-            anchorEl={notifAnchor}
-            open={Boolean(notifAnchor)}
-            onClose={() => setNotifAnchor(null)}
-            slotProps={{
-              paper: {
-                sx: { width: 360, maxHeight: 400 },
-              },
-            }}
-          >
-            <Box sx={{ px: 2, py: 1, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <Typography variant="subtitle2">Notificaciones</Typography>
-              {unreadCount > 0 && (
-                <Typography
-                  variant="caption"
-                  color="primary"
-                  sx={{ cursor: "pointer" }}
-                  onClick={handleMarkAllRead}
-                >
-                  Marcar todas como leídas
-                </Typography>
-              )}
-            </Box>
-            <Box sx={{ px: 2, pb: 1 }}>
-              <FormControlLabel
-                control={
-                  <Switch
-                    size="small"
-                    checked={emailNotifications}
-                    onChange={(e) => handleEmailToggle(e.target.checked)}
-                  />
-                }
-                label={<Typography variant="body2">Recibir avisos por correo</Typography>}
-              />
-              <Typography variant="caption" color="text.secondary" component="div">
-                Solo afecta los correos personales, no los enviados a la lista del consejo.
-              </Typography>
-            </Box>
-            <Divider />
-            {notifications.length === 0 ? (
-              <MenuItem disabled>
-                <Typography variant="body2" color="text.secondary">
-                  Sin notificaciones
-                </Typography>
-              </MenuItem>
-            ) : (
-              notifications.slice(0, 15).map((notif) => (
-                <MenuItem
-                  key={notif.id}
-                  onClick={() => handleNotificationClick(notif)}
-                  sx={{
-                    whiteSpace: "normal",
-                    bgcolor: notif.read ? "transparent" : "action.hover",
-                    py: 1.5,
-                  }}
-                >
-                  <Box>
-                    <Typography variant="body2" sx={{ fontWeight: notif.read ? 400 : 600 }}>
-                      {notif.title}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {notif.message}
-                    </Typography>
-                    <br />
-                    <Typography variant="caption" color="text.disabled">
-                      {new Date(notif.createdAt).toLocaleString()}
-                    </Typography>
-                  </Box>
-                </MenuItem>
-              ))
-            )}
-          </Menu>
-          <Tooltip title={locale === "es" ? "English" : "Español"}>
-            <IconButton onClick={toggleLocale} size="small" sx={{ mr: 1 }}>
-              <TranslateIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={mode === "light" ? "Dark" : mode === "dark" ? "Cozy" : "Light"}>
-            <IconButton
-              onClick={() =>
-                setMode(mode === "light" ? "dark" : mode === "dark" ? "cozy" : "light")
-              }
-              size="small"
-            >
-              {mode === "light" ? (
-                <DarkModeIcon fontSize="small" />
-              ) : mode === "dark" ? (
-                <LocalFireDepartmentIcon fontSize="small" />
-              ) : (
-                <LightModeIcon fontSize="small" />
-              )}
-            </IconButton>
-          </Tooltip>
-        </Toolbar>
-      </AppBar>
+        <IconButton aria-label="Abrir menú" onClick={() => setMobileOpen(true)} sx={{ color: "inherit" }}>
+          <MenuIcon />
+        </IconButton>
+        <Box
+          component={NextLink}
+          href="/dashboard"
+          sx={{ fontFamily: LABEL_FONT, fontWeight: 700, fontSize: "1.25rem", color: "inherit", textDecoration: "none", flex: 1 }}
+        >
+          Consejo DCC
+        </Box>
+        {bellButton()}
+      </Box>
 
-      <Box
-        component="nav"
-        sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}
-      >
+      <Box component="aside" sx={{ width: { md: RAIL }, flexShrink: { md: 0 }, background: { md: esc("rail") } }}>
         <Drawer
           variant="temporary"
           open={mobileOpen}
           onClose={() => setMobileOpen(false)}
           ModalProps={{ keepMounted: true }}
-          sx={{
-            display: { xs: "block", md: "none" },
-            "& .MuiDrawer-paper": { width: DRAWER_WIDTH },
-          }}
+          sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { width: RAIL + 24, border: 0 } }}
         >
-          {drawer}
+          {rail}
         </Drawer>
-        <Drawer
-          variant="permanent"
+        <Box
           sx={{
             display: { xs: "none", md: "block" },
-            "& .MuiDrawer-paper": {
-              width: DRAWER_WIDTH,
-              borderRight: 1,
-              borderColor: "divider",
-            },
+            position: "sticky",
+            top: 0,
+            height: "100vh",
+            width: RAIL,
           }}
-          open
         >
-          {drawer}
-        </Drawer>
+          {rail}
+        </Box>
       </Box>
 
       <Box
         component="main"
         sx={{
           flexGrow: 1,
-          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          mt: 8,
-          p: { xs: 2, sm: 3 },
+          minWidth: 0,
+          width: { md: `calc(100% - ${RAIL}px)` },
+          pt: { xs: "56px", md: 0 },
         }}
       >
-        {impersonating && (
-          <Alert
-            severity="warning"
-            sx={{ mb: 2 }}
-            action={
-              <Button color="inherit" size="small" onClick={stopImpersonating}>
-                Dejar de ver como
-              </Button>
-            }
+        {viewer.user?.impersonating && (
+          <Box
+            role="status"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1.5,
+              px: { xs: 2, md: 5 },
+              py: 1.25,
+              background: esc("stampTint"),
+              borderBottom: `1px solid ${esc("stamp")}`,
+              color: esc("ink"),
+            }}
           >
-            Estás viendo la app como <strong>{session?.user?.name}</strong>
-            {realName ? ` (suplantando desde ${realName})` : ""}.
-          </Alert>
+            <FieldLabel color={esc("stamp")}>Ver como</FieldLabel>
+            <Typography variant="body2" sx={{ flex: 1 }}>
+              Estás viendo la aplicación como <strong>{session?.user?.name}</strong>
+              {viewer.user.realName ? ` (suplantación desde ${viewer.user.realName})` : ""}.
+            </Typography>
+            <Button size="small" variant="outlined" color="secondary" onClick={stopImpersonating}>
+              Dejar de ver como
+            </Button>
+          </Box>
         )}
-        {children}
+        <Box sx={{ px: { xs: 2, sm: 3, md: 5 }, pt: { xs: 3, md: 4 }, pb: 8, maxWidth: 1360 }}>{children}</Box>
       </Box>
+
+      <Popover
+        anchorEl={notifAnchor}
+        open={Boolean(notifAnchor)}
+        onClose={() => setNotifAnchor(null)}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        slotProps={{ paper: { sx: { width: 380, maxWidth: "calc(100vw - 24px)", maxHeight: 480, ml: 1 } } }}
+      >
+        <Box sx={{ px: 2, pt: 2, pb: 1.5, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 1 }}>
+          <Typography variant="h2" component="h2" sx={{ fontSize: "1.25rem" }}>
+            {t("notifications.title")}
+          </Typography>
+          {unreadCount > 0 && (
+            <Button size="small" onClick={handleMarkAllRead}>
+              {t("notifications.markAllRead")}
+            </Button>
+          )}
+        </Box>
+        <Box sx={{ px: 2, pb: 1.5, borderBottom: `1px solid ${esc("rule")}` }}>
+          <Box component="label" sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, cursor: "pointer" }}>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              Recibir avisos por correo
+            </Typography>
+            <Switch size="small" checked={emailNotifications} onChange={(e) => handleEmailToggle(e.target.checked)} />
+          </Box>
+          <Typography variant="caption" sx={{ color: esc("ink2"), display: "block", mt: 0.25 }}>
+            Solo afecta tus correos personales, no los enviados a la lista del consejo.
+          </Typography>
+        </Box>
+        {notifications.length === 0 ? (
+          <Typography variant="body2" sx={{ color: esc("ink2"), px: 2, py: 3 }}>
+            {t("notifications.noNotifications")}
+          </Typography>
+        ) : (
+          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+            {notifications.slice(0, 15).map((notif) => (
+              <Box component="li" key={notif.id} sx={{ borderBottom: `1px solid ${esc("rule")}` }}>
+                <ButtonBase
+                  onClick={() => handleNotificationClick(notif)}
+                  sx={{
+                    width: "100%",
+                    textAlign: "left",
+                    display: "grid",
+                    gridTemplateColumns: "10px 1fr",
+                    columnGap: 1.25,
+                    alignItems: "start",
+                    px: 2,
+                    py: 1.5,
+                    "&:hover": { background: esc("sunken") },
+                  }}
+                >
+                  <Box
+                    component="span"
+                    aria-hidden
+                    sx={{ width: 8, height: 8, mt: "7px", background: notif.read ? "transparent" : esc("stamp") }}
+                  />
+                  <Box component="span">
+                    <Typography component="span" variant="body2" sx={{ display: "block", fontWeight: notif.read ? 400 : 700 }}>
+                      {notif.title}
+                    </Typography>
+                    <Typography component="span" variant="caption" sx={{ display: "block", color: esc("ink2") }}>
+                      {notif.message}
+                    </Typography>
+                    <FieldLabel sx={{ display: "block", mt: 0.5 }}>{fmtDateTime(notif.createdAt)}</FieldLabel>
+                  </Box>
+                </ButtonBase>
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Popover>
     </Box>
   );
 }
