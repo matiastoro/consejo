@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuthUser, unauthorized, isDirector } from "@/lib/session";
+import { getAuthUser, unauthorized, isDirector, canViewTopic } from "@/lib/session";
 import { sessionTopicCutoff } from "@/lib/session-topics";
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
   const sessions = await prisma.councilSession.findMany({
     include: {
       createdBy: { select: { id: true, name: true } },
-      topics: { select: { discussed: true } },
+      topics: { select: { discussed: true, topicId: true } },
     },
     orderBy: { date: "desc" },
   });
@@ -18,11 +18,14 @@ export async function GET() {
   // Fetch the topics that can belong to a session's agenda, then count them
   // per session using the same membership rule as the detail view: DISCUSSING
   // topics created on or before the session's day, plus topics resolved in that
-  // session.
-  const agendaTopics = await prisma.topic.findMany({
-    where: { status: { in: ["DISCUSSING", "APROBADO", "RECHAZADO", "CERRADO"] } },
-    select: { status: true, createdAt: true, resolvedInSessionId: true },
-  });
+  // session. Only topics the viewer can see (periods), as in the detail view.
+  const agendaTopics = (
+    await prisma.topic.findMany({
+      where: { status: { in: ["DISCUSSING", "APROBADO", "RECHAZADO", "CERRADO"] } },
+      select: { id: true, status: true, createdAt: true, resolvedInSessionId: true, authorId: true },
+    })
+  ).filter((t) => canViewTopic(user, t));
+  const visibleIds = new Set(agendaTopics.map((t) => t.id));
 
   const enriched = sessions.map((s) => {
     const cutoff = sessionTopicCutoff(s.date);
@@ -39,7 +42,7 @@ export async function GET() {
       createdBy: s.createdBy,
       createdAt: s.createdAt,
       totalTopics,
-      discussedCount: s.topics.filter((t) => t.discussed).length,
+      discussedCount: s.topics.filter((t) => t.discussed && visibleIds.has(t.topicId)).length,
     };
   });
 

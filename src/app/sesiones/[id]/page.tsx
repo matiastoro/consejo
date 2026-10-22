@@ -214,7 +214,13 @@ export default function SessionDetailPage() {
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 0.5, mt: 0.5 }}>
             <Typography variant="caption" sx={{ color: esc("ink2") }}>
-              {t.author.name} · <Num>{t.comments.length}</Num> {t.comments.length === 1 ? "comentario" : "comentarios"}
+              {t.author.name}
+              {!t.recused && (
+                <>
+                  {" · "}
+                  <Num>{t.comments.length}</Num> {t.comments.length === 1 ? "comentario" : "comentarios"}
+                </>
+              )}
               {t.notes.length > 0 && (
                 <>
                   {" · "}
@@ -224,20 +230,23 @@ export default function SessionDetailPage() {
             </Typography>
             {t.inPersonOnly && <Flag kind="inPerson" />}
             {ballot.provisional && <Flag kind="provisional" color={esc("dat")} />}
+            {t.recused && <Flag kind="recused" color={esc("dat")} />}
             {st.discussed && (
               <FieldLabel color={esc("stamp")}>Discutido{st.discussedAt ? ` · ${fmtTime(st.discussedAt)}` : ""}</FieldLabel>
             )}
           </Box>
         </Box>
         <Box>
-          {t.inPersonOnly ? (
+          {t.recused ? (
+            <FieldLabel>Sin acceso</FieldLabel>
+          ) : t.inPersonOnly ? (
             <FieldLabel color={esc("stamp")}>Se resuelve en sala</FieldLabel>
           ) : (
             <TallyBoard compact summary={ballot.summary} />
           )}
         </Box>
         <Box sx={{ display: { xs: "none", md: "block" } }}>
-          {!t.inPersonOnly ? <Emitidos total={ballot.total} eligible={t.eligibleVoters} /> : <FieldLabel>—</FieldLabel>}
+          {!t.inPersonOnly && !t.recused ? <Emitidos total={ballot.total} eligible={t.eligibleVoters} /> : <FieldLabel>—</FieldLabel>}
         </Box>
         <Box>
           <TopicStatusTag status={t.status} />

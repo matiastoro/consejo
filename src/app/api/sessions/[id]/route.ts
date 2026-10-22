@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getAuthUser, unauthorized, isDirector, countEligibleVoters, loadMembers } from "@/lib/session";
+import { getAuthUser, unauthorized, isDirector, canViewTopic, countEligibleVoters, loadMembers } from "@/lib/session";
 import { sessionTopicCutoff } from "@/lib/session-topics";
 
 export async function GET(
@@ -58,14 +58,38 @@ export async function GET(
     session.topics.map((st) => [st.topicId, st])
   );
 
+  // Mismas reglas que /api/topics: fuera quedan los temas creados fuera de los
+  // periodos de quien consulta; en los que tiene conflicto de interés solo ve
+  // título y descripción, sin votos, avances ni comentarios.
+  const visibleTopics = allTopics.filter((topic) => canViewTopic(user, topic));
+
   // Merge: use custom order from SessionTopic if it exists, otherwise use topic priority
-  const mergedTopics = allTopics.map(({ recusals, ...topic }) => {
+  const mergedTopics = visibleTopics.map(({ recusals, ...topic }) => {
     const st = sessionTopicMap.get(topic.id);
+    const recusedIds = recusals.map((r) => r.userId);
     return {
-      topic: {
-        ...topic,
-        eligibleVoters: countEligibleVoters(members, topic, recusals.map((r) => r.userId)),
-      },
+      topic: recusedIds.includes(user.id)
+        ? {
+            id: topic.id,
+            title: topic.title,
+            description: topic.description,
+            status: topic.status,
+            priority: topic.priority,
+            inPersonOnly: topic.inPersonOnly,
+            requiresProvisionalVote: topic.requiresProvisionalVote,
+            author: topic.author,
+            createdAt: topic.createdAt,
+            recused: true,
+            votes: [],
+            comments: [],
+            notes: [],
+            provisionalVotes: [],
+          }
+        : {
+            ...topic,
+            recused: false,
+            eligibleVoters: countEligibleVoters(members, topic, recusedIds),
+          },
       discussed: st?.discussed ?? false,
       discussedAt: st?.discussedAt ?? null,
       customOrder: st?.order ?? null,

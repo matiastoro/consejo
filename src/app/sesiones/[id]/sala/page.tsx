@@ -258,6 +258,7 @@ function Sala() {
               <Typography sx={{ fontSize: "1.375rem", color: esc("ink2") }}>Propuesto por {t.author.name}</Typography>
               {t.inPersonOnly && <Flag kind="inPerson" />}
               {ballot.provisional && <Flag kind="provisional" color={esc("dat")} />}
+              {t.recused && <Flag kind="recused" color={esc("dat")} />}
             </Box>
             {t.description && (
               <Typography
@@ -296,7 +297,16 @@ function Sala() {
                 </Stamp>
               </Box>
             )}
-            {t.inPersonOnly && t.status === "DISCUSSING" ? (
+            {t.recused ? (
+              <Box sx={{ borderTop: `3px solid ${esc("ink")}`, pt: 4 }}>
+                <Stamp size="lg" color={esc("dat")}>
+                  Inhabilitado
+                </Stamp>
+                <Typography sx={{ fontSize: "1.375rem", color: esc("ink2"), mt: 4, maxWidth: "34ch" }}>
+                  Tienes un conflicto de interés declarado en este tema. La votación y los avances quedan fuera de tu acceso.
+                </Typography>
+              </Box>
+            ) : t.inPersonOnly && t.status === "DISCUSSING" ? (
               <Box sx={{ borderTop: `3px solid ${esc("ink")}`, pt: 3 }}>
                 <Typography sx={{ fontFamily: LABEL_FONT, fontWeight: 700, fontSize: "3rem", lineHeight: 1.05 }}>
                   Se resuelve en sala

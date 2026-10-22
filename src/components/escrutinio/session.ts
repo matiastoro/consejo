@@ -8,6 +8,8 @@ export interface SessionTopicItem {
     status: string;
     inPersonOnly: boolean;
     requiresProvisionalVote: boolean;
+    // Conflicto de interés de quien consulta: el API deja solo título y descripción.
+    recused?: boolean;
     eligibleVoters?: number;
     author: { id: string; name: string; roles: string[] };
     votes: { id: string; userId?: string; voteType: string }[];
