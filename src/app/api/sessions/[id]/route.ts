@@ -134,6 +134,10 @@ export async function PUT(
   const { id } = await params;
   const body = await request.json();
   const { title, date, status } = body;
+  const cleanTitle = typeof title === "string" ? title.trim() : undefined;
+  if (title !== undefined && !cleanTitle) {
+    return NextResponse.json({ error: "El nombre no puede quedar vacío" }, { status: 400 });
+  }
 
   const session = await prisma.councilSession.findUnique({ where: { id } });
   if (!session) {
@@ -143,7 +147,7 @@ export async function PUT(
   await prisma.councilSession.update({
     where: { id },
     data: {
-      ...(title && { title }),
+      ...(cleanTitle && { title: cleanTitle }),
       ...(date && { date: new Date(date) }),
       ...(status && { status }),
     },

@@ -7,6 +7,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea
 import DashboardLayout from "@/components/DashboardLayout";
 import AttendanceDialog from "./components/AttendanceDialog";
 import ActaAttachmentsDialog from "./components/ActaAttachmentsDialog";
+import RenameSessionDialog from "./components/RenameSessionDialog";
 import { Casillas, TallyBoard } from "@/components/escrutinio/Tally";
 import { DiscussedBoxes, Emitidos, FieldLabel, Flag, Num, SESSION_STATUS, StatusTag, TopicStatusTag } from "@/components/escrutinio/marks";
 import { useViewer } from "@/components/escrutinio/useViewer";
@@ -26,6 +27,9 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import SlideshowOutlinedIcon from "@mui/icons-material/SlideshowOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 
 interface ActaStatus {
   status: "NONE" | "PENDING" | "READY" | "ERROR";
@@ -43,6 +47,7 @@ export default function SessionDetailPage() {
   const [loading, setLoading] = useState(true);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
   const [attachmentsOpen, setAttachmentsOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const [actaMenuAnchor, setActaMenuAnchor] = useState<null | HTMLElement>(null);
   const [downloadMenuAnchor, setDownloadMenuAnchor] = useState<null | HTMLElement>(null);
   const [acta, setActa] = useState<ActaStatus | null>(null);
@@ -290,7 +295,23 @@ export default function SessionDetailPage() {
           ))}
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h1">{councilSession.title}</Typography>
+          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
+            <Typography variant="h1" sx={{ minWidth: 0 }}>
+              {councilSession.title}
+            </Typography>
+            {isDir && (
+              <Tooltip title="Cambiar nombre">
+                <IconButton
+                  onClick={() => setRenameOpen(true)}
+                  aria-label="Cambiar nombre de la sesión"
+                  size="small"
+                  sx={{ mt: "6px", color: esc("ink3"), "&:hover": { color: esc("pen"), background: esc("penTint") } }}
+                >
+                  <EditOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
           <Typography variant="body2" sx={{ color: esc("ink2"), mt: 1, "&::first-letter": { textTransform: "uppercase" } }}>
             {fmtLong(councilSession.date)}, <Num>{fmtTime(councilSession.date)}</Num>
             {councilSession.location ? ` · ${councilSession.location}` : ""}
@@ -378,6 +399,17 @@ export default function SessionDetailPage() {
         <>
           <AttendanceDialog open={attendanceOpen} onClose={() => setAttendanceOpen(false)} sessionId={sessionId} />
           <ActaAttachmentsDialog open={attachmentsOpen} onClose={() => setAttachmentsOpen(false)} sessionId={sessionId} />
+          {renameOpen && (
+            <RenameSessionDialog
+              sessionId={sessionId}
+              currentTitle={councilSession.title}
+              onClose={() => setRenameOpen(false)}
+              onSaved={() => {
+                setRenameOpen(false);
+                fetchSession();
+              }}
+            />
+          )}
         </>
       )}
 
